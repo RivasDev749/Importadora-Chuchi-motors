@@ -1,189 +1,462 @@
 
-const productosIniciales = [
-    {
-        id: 1,
-        nombre: "Pasola Honda Dio",
-        categoria: "Pasolas",
-        precio: 85000,
-        cantidad: 5
-    },
-    {
-        id: 2,
-        nombre: "Motocicleta Yamaha",
-        categoria: "Motocicletas",
-        precio: 145000,
-        cantidad: 3
-    },
-    {
-        id: 3,
-        nombre: "Motor CG 200",
-        categoria: "Motores tipo CG",
-        precio: 65000,
-        cantidad: 8
-    },
-    {
-        id: 4,
-        nombre: "Casco protector",
-        categoria: "Repuestos y accesorios",
-        precio: 3500,
-        cantidad: 12
-    }
-];
+// ======================================
+// CHUCHI MOTORS - SISTEMA ADMINISTRATIVO
+// ======================================
 
-let productos = JSON.parse(localStorage.getItem("chuchiProductos")) || productosIniciales;
-let ventas = JSON.parse(localStorage.getItem("chuchiVentas")) || [];
-let clientes = JSON.parse(localStorage.getItem("chuchiClientes")) || [];
+// BASE DE DATOS LOCAL
+let products = JSON.parse(localStorage.getItem("chuchi_products")) || [];
+let clients = JSON.parse(localStorage.getItem("chuchi_clients")) || [];
+let sales = JSON.parse(localStorage.getItem("chuchi_sales")) || [];
+let imports = JSON.parse(localStorage.getItem("chuchi_imports")) || [];
 
-function guardarDatos() {
-    localStorage.setItem("chuchiProductos", JSON.stringify(productos));
-    localStorage.setItem("chuchiVentas", JSON.stringify(ventas));
-    localStorage.setItem("chuchiClientes", JSON.stringify(clientes));
+// GUARDAR INFORMACIÓN
+function saveData() {
+    localStorage.setItem("chuchi_products", JSON.stringify(products));
+    localStorage.setItem("chuchi_clients", JSON.stringify(clients));
+    localStorage.setItem("chuchi_sales", JSON.stringify(sales));
+    localStorage.setItem("chuchi_imports", JSON.stringify(imports));
 }
 
-function formatoRD(valor) {
-    return new Intl.NumberFormat("es-DO", {
-        style: "currency",
-        currency: "DOP",
-        maximumFractionDigits: 0
-    }).format(valor);
+// FORMATO DE MONEDA
+function money(value) {
+    return "RD$ " + Number(value).toLocaleString("es-DO");
 }
 
-function actualizarDashboard() {
-    document.getElementById("totalProducts").textContent =
-        productos.reduce((total, p) => total + Number(p.cantidad), 0);
-
-    document.getElementById("totalSales").textContent = ventas.length;
-
-    document.getElementById("totalIncome").textContent =
-        formatoRD(ventas.reduce((total, v) => total + v.total, 0));
-
-    document.getElementById("totalClients").textContent = clientes.length;
-
-    mostrarProductos();
+// PROTEGER TEXTO MOSTRADO
+function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[char]);
 }
 
-function mostrarProductos() {
-    const tabla = document.getElementById("productTable");
+// ======================================
+// NAVEGACIÓN
+// ======================================
 
-    if (!productos.length) {
-        tabla.innerHTML = '<tr><td colspan="5">No hay productos registrados.</td></tr>';
-        return;
-    }
-
-    tabla.innerHTML = productos.map(p => `
-        <tr>
-            <td>${p.nombre}</td>
-            <td>${p.categoria}</td>
-            <td>${formatoRD(p.precio)}</td>
-            <td>${p.cantidad}</td>
-            <td>${p.cantidad > 0 ? "Disponible" : "Agotado"}</td>
-        </tr>
-    `).join("");
-}
-
-document.getElementById("addProduct").addEventListener("click", () => {
-    const nombre = prompt("Nombre del producto:");
-    if (!nombre || !nombre.trim()) return;
-
-    const categorias = [
-        "Pasolas",
-        "Motocicletas",
-        "Motores tipo CG",
-        "Repuestos y accesorios"
-    ];
-
-    const categoria = prompt(
-        "Categoría:\n1. Pasolas\n2. Motocicletas\n3. Motores tipo CG\n4. Repuestos y accesorios"
-    );
-
-    const seleccion = categorias[Number(categoria) - 1];
-
-    if (!seleccion) {
-        alert("Categoría no válida.");
-        return;
-    }
-
-    const precio = Number(prompt("Precio en RD$:"));
-    const cantidad = Number(prompt("Cantidad disponible:"));
-
-    if (!Number.isFinite(precio) || precio <= 0 ||
-        !Number.isInteger(cantidad) || cantidad < 0) {
-        alert("Introduce un precio y una cantidad válidos.");
-        return;
-    }
-
-    productos.push({
-        id: Date.now(),
-        nombre: nombre.trim(),
-        categoria: seleccion,
-        precio,
-        cantidad
-    });
-
-    guardarDatos();
-    actualizarDashboard();
-    alert("¡Producto agregado correctamente!");
-});
-
-document.querySelectorAll(".nav-link").forEach(boton => {
-    boton.addEventListener("click", () => {
+document.querySelectorAll(".nav-link").forEach(button => {
+    button.addEventListener("click", () => {
         document.querySelectorAll(".nav-link").forEach(b =>
             b.classList.remove("active")
         );
-        boton.classList.add("active");
 
-        const pagina = boton.dataset.page;
-        document.querySelector(".topbar h1").textContent =
-            pagina.charAt(0).toUpperCase() + pagina.slice(1);
+        button.classList.add("active");
+        showPage(button.dataset.page);
     });
 });
 
-guardarDatos();
-actualizarDashboard();
-const dropZone = document.getElementById("dropZone");
-const imageInput = document.getElementById("imageInput");
-const selectImage = document.getElementById("selectImage");
-const imagePreview = document.getElementById("imagePreview");
+// CAMBIAR DE SECCIÓN
+function showPage(page) {
+    const main = document.querySelector(".main-content");
 
-selectImage.addEventListener("click", () => {
-    imageInput.click();
-});
-
-imageInput.addEventListener("change", (event) => {
-    showImage(event.target.files[0]);
-});
-
-dropZone.addEventListener("dragover", (event) => {
-    event.preventDefault();
-    dropZone.classList.add("dragover");
-});
-
-dropZone.addEventListener("dragleave", () => {
-    dropZone.classList.remove("dragover");
-});
-
-dropZone.addEventListener("drop", (event) => {
-    event.preventDefault();
-    dropZone.classList.remove("dragover");
-
-    const file = event.dataTransfer.files[0];
-    showImage(file);
-});
-
-function showImage(file) {
-    if (!file || !file.type.startsWith("image/")) {
-        alert("Selecciona un archivo de imagen válido.");
-        return;
-    }
-
-    const reader = new FileReader();
-
-    reader.onload = (event) => {
-        imagePreview.innerHTML = `
-            <img src="${event.target.result}" alt="Vista previa">
-            <p>${file.name}</p>
-        `;
+    const pages = {
+        dashboard: dashboardHTML,
+        inventario: inventoryHTML,
+        ventas: salesHTML,
+        clientes: clientsHTML,
+        importaciones: importsHTML,
+        reportes: reportsHTML
     };
 
-    reader.readAsDataURL(file);
+    if (!pages[page]) return;
+
+    main.innerHTML = pages[page]();
 }
+
+// ======================================
+// DASHBOARD
+// ======================================
+
+function dashboardHTML() {
+    const income = sales.reduce((a, s) => a + Number(s.total), 0);
+
+    return `
+    <header class="topbar">
+        <div>
+            <h1>Panel principal</h1>
+            <p>Bienvenido a Chuchi Motors</p>
+        </div>
+        <span class="status">● Sistema activo</span>
+    </header>
+
+    <section class="welcome">
+        <h2>Bienvenido a Chuchi Motors</h2>
+        <p>Administra tu importadora de motocicletas.</p>
+    </section>
+
+    <section class="stats">
+        <article class="stat-card">
+            <span>Productos registrados</span>
+            <h2>${products.length}</h2>
+        </article>
+
+        <article class="stat-card">
+            <span>Ventas realizadas</span>
+            <h2>${sales.length}</h2>
+        </article>
+
+        <article class="stat-card">
+            <span>Ingresos totales</span>
+            <h2>${money(income)}</h2>
+        </article>
+
+        <article class="stat-card">
+            <span>Clientes registrados</span>
+            <h2>${clients.length}</h2>
+        </article>
+    </section>
+
+    <section class="panel">
+        <div class="panel-header">
+            <div>
+                <h2>Inventario reciente</h2>
+                <p>Productos disponibles</p>
+            </div>
+            <button id="addProduct">+ Agregar producto</button>
+        </div>
+        ${productTable()}
+    </section>
+    `;
+}
+
+// ======================================
+// INVENTARIO
+// ======================================
+
+function inventoryHTML() {
+    return `
+    <header class="topbar">
+        <h1>Inventario</h1>
+    </header>
+
+    <section class="panel">
+        <h2>Registrar producto</h2>
+
+        <form id="productForm">
+            <input name="name" placeholder="Nombre del producto" required>
+
+            <select name="category" required>
+                <option value="">Seleccionar categoría</option>
+                <option>Pasolas</option>
+                <option>Motocicletas</option>
+                <option>Motores tipo CG</option>
+                <option>Repuestos y accesorios</option>
+            </select>
+
+            <input name="price" type="number" min="0"
+                placeholder="Precio RD$" required>
+
+            <input name="stock" type="number" min="0"
+                placeholder="Existencias" required>
+
+            <button type="submit">Guardar producto</button>
+        </form>
+    </section>
+
+    <section class="panel">
+        <h2>Productos registrados</h2>
+        ${productTable(true)}
+    </section>
+    `;
+}
+
+// TABLA DE PRODUCTOS
+function productTable(showDelete = false) {
+    if (!products.length) {
+        return "<p>No hay productos registrados.</p>";
+    }
+
+    return `
+    <div class="table-wrapper">
+    <table>
+        <thead>
+            <tr>
+                <th>Producto</th>
+                <th>Categoría</th>
+                <th>Precio</th>
+                <th>Existencias</th>
+                ${showDelete ? "<th>Acción</th>" : ""}
+            </tr>
+        </thead>
+
+        <tbody>
+        ${products.map((p, i) => `
+            <tr>
+                <td>${escapeHTML(p.name)}</td>
+                <td>${escapeHTML(p.category)}</td>
+                <td>${money(p.price)}</td>
+                <td>${p.stock}</td>
+                ${showDelete ? `
+                    <td>
+                        <button type="button"
+                            onclick="deleteProduct(${i})">
+                            Eliminar
+                        </button>
+                    </td>
+                ` : ""}
+            </tr>
+        `).join("")}
+        </tbody>
+    </table>
+    </div>
+    `;
+}
+
+// ELIMINAR PRODUCTO
+function deleteProduct(index) {
+    if (confirm("¿Deseas eliminar este producto?")) {
+        products.splice(index, 1);
+        saveData();
+        showPage("inventario");
+    }
+}
+
+// ======================================
+// CLIENTES
+// ======================================
+
+function clientsHTML() {
+    return `
+    <header class="topbar">
+        <h1>Clientes</h1>
+    </header>
+
+    <section class="panel">
+        <h2>Registrar cliente</h2>
+
+        <form id="clientForm">
+            <input name="name" placeholder="Nombre del cliente" required>
+            <input name="phone" placeholder="Teléfono" required>
+            <button type="submit">Guardar cliente</button>
+        </form>
+    </section>
+
+    <section class="panel">
+        <h2>Lista de clientes</h2>
+
+        ${clients.map(c => `
+            <p>${escapeHTML(c.name)} — ${escapeHTML(c.phone)}</p>
+        `).join("") || "<p>No hay clientes registrados.</p>"}
+    </section>
+    `;
+}
+
+// ======================================
+// VENTAS
+// ======================================
+
+function salesHTML() {
+    return `
+    <header class="topbar">
+        <h1>Ventas</h1>
+    </header>
+
+    <section class="panel">
+        <h2>Registrar venta</h2>
+
+        <form id="saleForm">
+            <select name="product" required>
+                <option value="">Seleccionar producto</option>
+
+                ${products.map((p, i) => `
+                    <option value="${i}" ${p.stock < 1 ? "disabled" : ""}>
+                        ${escapeHTML(p.name)} - ${money(p.price)}
+                        (${p.stock} disponibles)
+                    </option>
+                `).join("")}
+            </select>
+
+            <input name="quantity" type="number" min="1"
+                placeholder="Cantidad" required>
+
+            <button type="submit">Registrar venta</button>
+        </form>
+    </section>
+
+    <section class="panel">
+        <h2>Historial de ventas</h2>
+
+        ${sales.map(s => `
+            <p>
+                ${escapeHTML(s.product)} × ${s.quantity}
+                — ${money(s.total)} — ${s.date}
+            </p>
+        `).join("") || "<p>No hay ventas registradas.</p>"}
+    </section>
+    `;
+}
+
+// ======================================
+// IMPORTACIONES
+// ======================================
+
+function importsHTML() {
+    return `
+    <header class="topbar">
+        <h1>Importaciones</h1>
+    </header>
+
+    <section class="panel">
+        <h2>Registrar importación</h2>
+
+        <form id="importForm">
+            <input name="supplier"
+                placeholder="Nombre del proveedor" required>
+
+            <input name="description"
+                placeholder="Descripción de la importación" required>
+
+            <button type="submit">Guardar importación</button>
+        </form>
+    </section>
+
+    <section class="panel">
+        <h2>Historial de importaciones</h2>
+
+        ${imports.map(item => `
+            <p>
+                ${escapeHTML(item.supplier)} —
+                ${escapeHTML(item.description)} —
+                ${item.date}
+            </p>
+        `).join("") || "<p>No hay importaciones registradas.</p>"}
+    </section>
+    `;
+}
+
+// ======================================
+// REPORTES
+// ======================================
+
+function reportsHTML() {
+    const income = sales.reduce((a, s) => a + Number(s.total), 0);
+    const stock = products.reduce((a, p) => a + Number(p.stock), 0);
+
+    return `
+    <header class="topbar">
+        <h1>Reportes</h1>
+    </header>
+
+    <section class="stats">
+        <article class="stat-card">
+            <span>Ingresos</span>
+            <h2>${money(income)}</h2>
+        </article>
+
+        <article class="stat-card">
+            <span>Ventas</span>
+            <h2>${sales.length}</h2>
+        </article>
+
+        <article class="stat-card">
+            <span>Productos</span>
+            <h2>${products.length}</h2>
+        </article>
+
+        <article class="stat-card">
+            <span>Unidades disponibles</span>
+            <h2>${stock}</h2>
+        </article>
+    </section>
+
+    <section class="panel">
+        <h2>Resumen empresarial</h2>
+        <p>Clientes registrados: ${clients.length}</p>
+        <p>Importaciones registradas: ${imports.length}</p>
+    </section>
+    `;
+}
+
+// ======================================
+// BOTONES Y FORMULARIOS
+// ======================================
+
+document.addEventListener("click", event => {
+    if (event.target.closest("#addProduct")) {
+        document.querySelectorAll(".nav-link").forEach(b => {
+            b.classList.toggle("active", b.dataset.page === "inventario");
+        });
+
+        showPage("inventario");
+    }
+});
+
+document.addEventListener("submit", event => {
+    const form = event.target;
+    event.preventDefault();
+
+    const data = new FormData(form);
+
+    // AGREGAR PRODUCTO
+    if (form.id === "productForm") {
+        products.push({
+            name: data.get("name").trim(),
+            category: data.get("category"),
+            price: Number(data.get("price")),
+            stock: Number(data.get("stock"))
+        });
+
+        saveData();
+        showPage("inventario");
+        alert("¡Producto registrado correctamente!");
+    }
+
+    // AGREGAR CLIENTE
+    else if (form.id === "clientForm") {
+        clients.push({
+            name: data.get("name").trim(),
+            phone: data.get("phone").trim()
+        });
+
+        saveData();
+        showPage("clientes");
+        alert("¡Cliente registrado correctamente!");
+    }
+
+    // REGISTRAR VENTA
+    else if (form.id === "saleForm") {
+        const index = Number(data.get("product"));
+        const quantity = Number(data.get("quantity"));
+        const product = products[index];
+
+        if (!product || quantity < 1 || quantity > product.stock) {
+            alert("Verifica el producto y las existencias.");
+            return;
+        }
+
+        product.stock -= quantity;
+
+        sales.push({
+            product: product.name,
+            quantity: quantity,
+            total: product.price * quantity,
+            date: new Date().toLocaleDateString("es-DO")
+        });
+
+        saveData();
+        showPage("ventas");
+        alert("¡Venta registrada correctamente!");
+    }
+
+    // REGISTRAR IMPORTACIÓN
+    else if (form.id === "importForm") {
+        imports.push({
+            supplier: data.get("supplier").trim(),
+            description: data.get("description").trim(),
+            date: new Date().toLocaleDateString("es-DO")
+        });
+
+        saveData();
+        showPage("importaciones");
+        alert("¡Importación registrada correctamente!");
+    }
+});
+
+// ======================================
+// INICIAR APLICACIÓN
+// ======================================
+
+showPage("dashboard");
