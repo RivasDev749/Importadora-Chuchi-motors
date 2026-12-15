@@ -1,0 +1,102 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#102B4C">
+    <title>CHUCHI MOTORS | Importadora</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <aside class="sidebar">
+        <div class="brand">
+            <h2>CHUCHI MOTORS</h2>
+            <p>IMPORTADORA</p>
+        </div>
+
+        <nav>
+            <button class="nav-link active" data-page="dashboard">Dashboard</button>
+            <button class="nav-link" data-page="inventario">Inventario</button>
+            <button class="nav-link" data-page="ventas">Ventas</button>
+            <button class="nav-link" data-page="clientes">Clientes</button>
+            <button class="nav-link" data-page="importaciones">Importaciones</button>
+            <button class="nav-link" data-page="reportes">Reportes</button>
+        </nav>
+
+        <div class="sidebar-footer">
+            Sistema de gestión v1.0
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <header class="topbar">
+            <div>
+                <h1>Panel principal</h1>
+                <p>Bienvenido a Chuchi Motors</p>
+            </div>
+            <span class="status">● Sistema activo</span>
+        </header>
+
+        <section class="welcome">
+            <h2>Bienvenido a Chuchi Motors</h2>
+            <p>Administra tu importadora de motocicletas desde un solo lugar.</p>
+        </section>
+
+        <section class="stats">
+            <article class="stat-card">
+                <span>Productos registrados</span>
+                <h2 id="totalProducts">0</h2>
+            </article>
+            <article class="stat-card">
+                <span>Ventas realizadas</span>
+                <h2 id="totalSales">0</h2>
+            </article>
+            <article class="stat-card">
+                <span>Ingresos totales</span>
+                <h2 id="totalIncome">RD$ 0</h2>
+            </article>
+            <article class="stat-card">
+                <span>Clientes registrados</span>
+                <h2 id="totalClients">0</h2>
+            </article>
+        </section>
+
+        <section class="panel">
+            <div class="panel-header">
+                <div>
+                    <h2>Inventario reciente</h2>
+                    <p>Productos disponibles en la importadora</p>
+                </div>
+                <button id="addProduct">+ Agregar producto</button>
+            </div>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Producto</th>
+                            <th>Categoría</th>
+                            <th>Precio</th>
+                            <th>Existencias</th>
+                            <th>Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody id="productTable">
+                        <tr>
+                            <td colspan="5">Cargando inventario...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <footer>
+            © 2026 CHUCHI MOTORS. Sistema de gestión empresarial.
+        </footer>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>
