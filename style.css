@@ -260,3 +260,50 @@ footer {
         flex-direction: column;
     }
 }
+.upload-area {
+    border: 2px dashed #2563EB;
+    background: #F3F6FA;
+    border-radius: 12px;
+    padding: 30px;
+    text-align: center;
+    margin: 20px 0;
+    transition: 0.3s;
+}
+
+.upload-area.dragover {
+    background: #DBEAFE;
+    border-color: #102B4C;
+}
+
+.upload-icon {
+    font-size: 35px;
+    margin-bottom: 10px;
+}
+
+.upload-area h3 {
+    color: #102B4C;
+    margin-bottom: 8px;
+}
+
+.upload-area p {
+    color: #64748B;
+    font-size: 13px;
+    margin-bottom: 15px;
+}
+
+#selectImage {
+    background: #102B4C;
+    color: white;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+#imagePreview img {
+    max-width: 200px;
+    max-height: 160px;
+    object-fit: contain;
+    margin-top: 20px;
+    border-radius: 10px;
+}
