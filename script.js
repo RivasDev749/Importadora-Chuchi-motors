@@ -140,3 +140,50 @@ document.querySelectorAll(".nav-link").forEach(boton => {
 
 guardarDatos();
 actualizarDashboard();
+const dropZone = document.getElementById("dropZone");
+const imageInput = document.getElementById("imageInput");
+const selectImage = document.getElementById("selectImage");
+const imagePreview = document.getElementById("imagePreview");
+
+selectImage.addEventListener("click", () => {
+    imageInput.click();
+});
+
+imageInput.addEventListener("change", (event) => {
+    showImage(event.target.files[0]);
+});
+
+dropZone.addEventListener("dragover", (event) => {
+    event.preventDefault();
+    dropZone.classList.add("dragover");
+});
+
+dropZone.addEventListener("dragleave", () => {
+    dropZone.classList.remove("dragover");
+});
+
+dropZone.addEventListener("drop", (event) => {
+    event.preventDefault();
+    dropZone.classList.remove("dragover");
+
+    const file = event.dataTransfer.files[0];
+    showImage(file);
+});
+
+function showImage(file) {
+    if (!file || !file.type.startsWith("image/")) {
+        alert("Selecciona un archivo de imagen válido.");
+        return;
+    }
+
+    const reader = new FileReader();
+
+    reader.onload = (event) => {
+        imagePreview.innerHTML = `
+            <img src="${event.target.result}" alt="Vista previa">
+            <p>${file.name}</p>
+        `;
+    };
+
+    reader.readAsDataURL(file);
+}
